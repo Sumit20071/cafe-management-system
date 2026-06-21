@@ -3,7 +3,7 @@ const mysql = require("mysql2");
 const path = require("path");
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 
 // ======================
@@ -25,6 +25,7 @@ app.use(express.static(__dirname));
 // ======================
 
 
+/*
 const db = mysql.createConnection({
 
     host:"localhost",
@@ -50,7 +51,7 @@ db.connect((err)=>{
 
     }
 
-});
+});*/
 
 
 

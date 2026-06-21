@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Place Order - Cafe Management System</title>
+
+
+<style>
+
+body{
+    font-family:Arial,sans-serif;
+    margin:0;
+    background:#f4f4f4;
+}
+
+
+header{
+
+    background:#6f4e37;
+    color:white;
+    text-align:center;
+    padding:20px;
+
+}
+
+
+nav{
+
+    background:#4b2e2e;
+    text-align:center;
+    padding:12px;
+
+}
+
+
+nav a{
+
+    color:white;
+    text-decoration:none;
+    margin:15px;
+    font-weight:bold;
+
+}
+
+
+
+.container{
+
+    width:50%;
+
+    margin:40px auto;
+
+    background:white;
+
+    padding:30px;
+
+    border-radius:10px;
+
+    box-shadow:0 0 10px rgba(0,0,0,.2);
+
+}
+
+
+
+h2{
+
+    text-align:center;
+
+    color:#6f4e37;
+
+}
+
+
+
+label{
+
+    font-weight:bold;
+
+}
+
+
+
+input{
+
+    width:100%;
+
+    padding:10px;
+
+    margin-top:5px;
+
+    margin-bottom:15px;
+
+    border:1px solid #ccc;
+
+    border-radius:5px;
+
+}
+
+
+
+.cart-box{
+
+    background:#eee;
+
+    padding:15px;
+
+    margin-bottom:20px;
+
+    border-radius:10px;
+
+}
+
+
+
+button{
+
+    width:100%;
+
+    padding:12px;
+
+    background:#6f4e37;
+
+    color:white;
+
+    border:none;
+
+    border-radius:5px;
+
+    cursor:pointer;
+
+    font-size:16px;
+
+}
+
+
+
+button:hover{
+
+    background:#4b2e2e;
+
+}
+
+
+
+footer{
+
+    background:#4b2e2e;
+
+    color:white;
+
+    text-align:center;
+
+    padding:15px;
+
+}
+
+
+
+</style>
+
+
+</head>
+
+
+
+<body>
+
+
+
+<header>
+
+<h1>Deepak Cafe</h1>
+
+<p>Confirm Your Order</p>
+
+</header>
+
+
+
+<nav>
+
+<a href="index.html">Home</a>
+
+<a href="menu.html">Menu</a>
+
+<a href="booking.html">Book Table</a>
+
+<a href="order.html">Place Order</a>
+
+<a href="contact.html">Contact</a>
+
+</nav>
+
+
+
+
+<div class="container">
+
+
+<h2>Order Form</h2>
+
+
+
+<form action="/place-order" method="POST">
+
+
+
+<label>
+Customer Name
+</label>
+
+
+<input 
+type="text"
+name="customer_name"
+placeholder="Enter your name"
+required>
+
+
+
+
+<label>
+Customer ID
+</label>
+
+
+<input
+type="text"
+name="customer_id"
+placeholder="Enter your ID"
+required>
+
+
+
+
+
+<h3>Your Cart</h3>
+
+
+<div class="cart-box" id="cart-details">
+
+Loading Cart...
+
+</div>
+
+
+
+
+<input 
+type="hidden"
+name="items"
+id="items">
+
+
+
+<button type="submit">
+
+Place Order
+
+</button>
+
+
+
+</form>
+
+
+</div>
+
+
+
+
+<footer>
+
+<p>
+© 2026 Cafe Management System
+</p>
+
+</footer>
+
+
+
+
+<script>
+
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+
+let cartBox=document.getElementById("cart-details");
+
+let itemsInput=document.getElementById("items");
+
+
+if(cart.length==0){
+
+
+cartBox.innerHTML="Cart Empty";
+
+
+}
+
+else{
+
+
+let html="";
+
+let itemData=[];
+
+
+cart.forEach(item=>{
+
+
+html += `
+
+<p>
+${item.name} - ₹${item.price}
+</p>
+
+`;
+
+
+itemData.push(item);
+
+
+});
+
+
+cartBox.innerHTML=html;
+
+
+itemsInput.value=JSON.stringify(itemData);
+
+
+
+}
+
+
+</script>
+
+
+
+</body>
+
+</html>

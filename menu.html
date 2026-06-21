@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Deepak Cafe Menu</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f5f5f5;
+}
+
+
+/* Header */
+
+header{
+    background:#6f4e37;
+    color:white;
+    text-align:center;
+    padding:20px;
+}
+
+
+/* Navigation */
+
+nav{
+    background:#4b2e2e;
+    text-align:center;
+    padding:12px;
+}
+
+nav a{
+    color:white;
+    text-decoration:none;
+    margin:15px;
+    font-size:18px;
+}
+
+
+/* Search */
+
+.search-box{
+    width:90%;
+    margin:20px auto;
+}
+
+.search-box input{
+    width:100%;
+    padding:12px;
+    border-radius:8px;
+    border:1px solid gray;
+    font-size:17px;
+}
+
+
+/* Categories */
+
+.categories{
+    text-align:center;
+    margin:20px;
+}
+
+.categories button{
+
+    padding:10px 18px;
+    margin:5px;
+
+    border:none;
+    border-radius:25px;
+
+    background:#6f4e37;
+    color:white;
+
+    cursor:pointer;
+}
+
+
+/* Menu Cards */
+
+.menu-container{
+
+    width:95%;
+    margin:auto;
+
+    display:grid;
+
+    grid-template-columns:
+    repeat(auto-fit,minmax(250px,1fr));
+
+    gap:25px;
+
+}
+
+
+.card{
+
+    background:white;
+
+    border-radius:15px;
+
+    overflow:hidden;
+
+    box-shadow:0 5px 15px rgba(0,0,0,.2);
+
+}
+
+
+.card img{
+
+    width:100%;
+    height:220px;
+
+    object-fit:cover;
+
+}
+
+
+
+.card-body{
+
+    padding:15px;
+    text-align:center;
+
+}
+
+
+.rating{
+    color:orange;
+}
+
+
+.desc{
+
+    color:#666;
+    margin:10px;
+
+}
+
+
+.price{
+
+    color:green;
+
+    font-size:25px;
+
+    font-weight:bold;
+
+}
+
+
+
+.card button{
+
+    width:100%;
+
+    padding:12px;
+
+    background:green;
+
+    color:white;
+
+    border:none;
+
+    border-radius:5px;
+
+    cursor:pointer;
+
+    font-size:17px;
+
+}
+
+
+/* Cart */
+
+.cart{
+
+    width:90%;
+    margin:40px auto;
+
+    background:white;
+
+    padding:20px;
+
+    border-radius:15px;
+
+}
+
+
+.cart-item{
+
+    padding:10px;
+
+    border-bottom:1px solid #ddd;
+
+}
+
+
+.order-btn{
+
+    width:100%;
+
+    padding:12px;
+
+    background:#6f4e37;
+
+    color:white;
+
+    border:none;
+
+    cursor:pointer;
+
+    margin-top:15px;
+
+}
+
+
+footer{
+
+    background:#4b2e2e;
+
+    color:white;
+
+    text-align:center;
+
+    padding:15px;
+
+    margin-top:40px;
+
+}
+
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<header>
+
+<h1>☕ Deepak Cafe Menu</h1>
+
+<p>Fresh Food & Drinks</p>
+
+<h3>
+🛒 Cart:
+<span id="cart-count">0</span>
+</h3>
+
+</header>
+
+
+
+
+<nav>
+
+<a href="index.html">Home</a>
+<a href="menu.html">Menu</a>
+<a href="booking.html">Book Table</a>
+<a href="order.html">Place Order</a>
+<a href="contact.html">Contact</a>
+
+</nav>
+
+
+
+
+
+<div class="search-box">
+
+<input 
+type="text"
+id="search"
+placeholder="Search Food or Drinks">
+
+</div>
+
+
+
+
+
+<div class="categories">
+   
+
+<button onclick="filterFood('All')">All</button>
+
+<button onclick="filterFood('Coffee')">Coffee</button>
+
+<button onclick="filterFood('Tea')">Tea</button>
+
+<button onclick="filterFood('Burger')">Burger</button>
+
+<button onclick="filterFood('Pizza')">Pizza</button>
+ <button onclick="filterFood('Cold Drink')">Cold Drink</button>
+
+</div>
+
+
+
+
+
+<div class="menu-container">
+
+
+
+<div class="card" data-category="Coffee">
+
+
+<img src="https://images.immediate.co.uk/production/volatile/sites/30/2020/08/flat-white-3402c4f.jpg?quality=90&resize=500,454">
+
+
+<div class="card-body">
+
+
+<h2>☕ Coffee</h2>
+
+<p class="rating">
+⭐⭐⭐⭐⭐ (4.9)
+</p>
+
+<p class="desc">
+Fresh Hot Coffee
+</p>
+
+<p class="price">
+₹50
+</p>
+
+
+<button onclick="addCart('Coffee',50)">
+Add To Cart
+</button>
+
+
+</div>
+
+</div>
+
+
+
+
+
+
+
+<div class="card" data-category="Tea">
+
+
+<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWWqrwaDNkdzWganxl33jGOCOg19SzoAQ2rQ&s">
+
+
+<div class="card-body">
+
+
+<h2>🍵 Tea</h2>
+
+<p class="rating">
+⭐⭐⭐⭐☆ (4.6)
+</p>
+
+<p class="desc">
+Masala Tea
+</p>
+
+<p class="price">
+₹20
+</p>
+
+
+<button onclick="addCart('Tea',20)">
+Add To Cart
+</button>
+
+
+</div>
+
+</div>
+
+
+
+
+
+
+
+
+<div class="card" data-category="Burger">
+
+
+<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfg9B6xzfanVTpi-C4uuDtjNfBxtZA9KA57w&s">
+
+
+<div class="card-body">
+
+
+<h2>🍔 Burger</h2>
+
+<p class="rating">
+⭐⭐⭐⭐⭐ (4.8)
+</p>
+
+<p class="desc">
+Cheese Burger
+</p>
+
+<p class="price">
+₹100
+</p>
+
+
+<button onclick="addCart('Burger',100)">
+Add To Cart
+</button>
+
+
+</div>
+
+</div>
+
+
+
+
+
+
+
+<div class="card" data-category="Pizza">
+
+
+<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTiWvUb4dorNi8SMKWlEYxkFJnHEMy4-lbk8Q&s">
+
+
+<div class="card-body">
+
+
+<h2>🍕 Pizza</h2>
+
+<p class="rating">
+⭐⭐⭐⭐⭐ (4.9)
+</p>
+
+
+<p class="desc">
+Veg Loaded Pizza
+</p>
+
+
+<p class="price">
+₹200
+</p>
+
+
+<button onclick="addCart('Pizza',200)">
+Add To Cart
+</button>
+
+
+</div>
+</div>
+<div class="card" data-category="Cold Drink">
+
+    <img src="https://images.unsplash.com/photo-1624517452488-04869289c4ca?w=600">
+
+    <div class="card-body">
+
+        <h2>🥤 Cold Drink</h2>
+
+        <p class="rating">
+            ⭐⭐⭐⭐⭐ (4.8)
+        </p>
+
+        <p class="desc">
+            Chilled Soft Drink
+        </p>
+
+        <p class="price">
+            ₹40
+        </p>
+
+        <button onclick="addCart('Cold Drink',40)">
+            Add To Cart
+        </button>
+
+    </div>
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+<div class="cart">
+
+
+<h2>🛒 Your Cart</h2>
+
+
+<div id="cart-items">
+
+Cart Empty
+
+</div>
+
+
+<h3>
+Total ₹<span id="total">0</span>
+</h3>
+
+
+<button class="order-btn" onclick="goOrder()">
+
+Proceed To Order
+
+</button>
+
+
+</div>
+
+
+
+
+
+<footer>
+
+<p>
+© 2026 Cafe Management System
+</p>
+
+</footer>
+
+
+
+<script src="menu.js"></script>
+
+
+</body>
+</html>

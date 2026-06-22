@@ -4,8 +4,10 @@ const path = require("path");
 
 const app = express();
 
-// ✅ IMPORTANT: Railway PORT fix
-const PORT = process.env.PORT;
+// ======================
+// PORT (Railway Safe)
+// ======================
+const PORT = process.env.PORT || 8080;
 
 // ======================
 // Middleware
@@ -17,24 +19,44 @@ app.use(express.static(__dirname));
 // ======================
 // MySQL Connection
 // ======================
+let db;
 
-const db = mysql.createConnection({
-    host: process.env.DB_HOST,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-    port: process.env.DB_PORT || 3306
-});
+function connectDB() {
+    db = mysql.createConnection({
+        host: process.env.DB_HOST,
+        user: process.env.DB_USER,
+        password: process.env.DB_PASSWORD,
+        database: process.env.DB_NAME,
+        port: process.env.DB_PORT || 3306
+    });
 
-// ❗ IMPORTANT: prevent crash on DB failure
-db.connect((err) => {
-    if (err) {
-        console.log("❌ Database Connection Failed");
-        console.log(err);
-    } else {
-        console.log("✅ Database Connected Successfully");
-    }
-});
+    db.connect((err) => {
+        if (err) {
+            console.log("❌ Database Connection Failed");
+            console.log(err);
+
+            setTimeout(connectDB, 5000);
+        } else {
+            console.log("✅ Database Connected Successfully");
+        }
+    });
+
+    db.on("error", (err) => {
+        console.log("❌ MySQL Error:", err);
+
+        if (
+            err.code === "PROTOCOL_CONNECTION_LOST" ||
+            err.code === "ECONNRESET" ||
+            err.code === "ECONNREFUSED" ||
+            err.code === 4031
+        ) {
+            console.log("🔄 Reconnecting Database...");
+            connectDB();
+        }
+    });
+}
+
+connectDB();
 
 // ======================
 // Home Route
@@ -44,7 +66,7 @@ app.get("/", (req, res) => {
 });
 
 // ======================
-// Booking
+// Booking Route
 // ======================
 app.post("/book-table", (req, res) => {
     const { name, phone, email, date, time, guests } = req.body;
@@ -55,22 +77,26 @@ app.post("/book-table", (req, res) => {
         VALUES (?, ?, ?, ?, ?, ?)
     `;
 
-    db.query(sql, [name, phone, email, date, time, guests], (err) => {
-        if (err) {
-            console.log(err);
-            return res.status(500).send("❌ Booking Failed");
-        }
+    db.query(
+        sql,
+        [name, phone, email, date, time, guests],
+        (err) => {
+            if (err) {
+                console.log(err);
+                return res.status(500).send("❌ Booking Failed");
+            }
 
-        res.send(`
-            <h1 style="color:green;text-align:center;margin-top:100px;">
-            🎉 Table Booked Successfully
-            </h1>
-        `);
-    });
+            res.send(`
+                <h1 style="color:green;text-align:center;margin-top:100px;">
+                    🎉 Table Booked Successfully
+                </h1>
+            `);
+        }
+    );
 });
 
 // ======================
-// Place Order
+// Place Order Route
 // ======================
 app.post("/place-order", (req, res) => {
     const { customer_name, customer_id, items } = req.body;
@@ -83,36 +109,60 @@ app.post("/place-order", (req, res) => {
         return res.status(400).send("❌ Cart Data Error");
     }
 
+    if (!cartItems.length) {
+        return res.status(400).send("❌ No Items Selected");
+    }
+
     const sql = `
         INSERT INTO orders
         (customer_name, customer_id, item, quantity)
         VALUES (?, ?, ?, ?)
     `;
 
-    let count = 0;
+    let completed = 0;
 
     cartItems.forEach((product) => {
-        db.query(sql, [customer_name, customer_id, product.name, 1], (err) => {
-            if (err) {
-                console.log(err);
-                return;
-            }
+        db.query(
+            sql,
+            [
+                customer_name,
+                customer_id,
+                product.name,
+                product.quantity || 1
+            ],
+            (err) => {
+                if (err) {
+                    console.log(err);
+                    return res.status(500).send("❌ Order Failed");
+                }
 
-            count++;
+                completed++;
 
-            if (count === cartItems.length) {
-                res.send(`
-                    <h1 style="color:green;text-align:center;margin-top:100px;">
-                    🎉 Order Placed Successfully
-                    </h1>
-                `);
+                if (completed === cartItems.length) {
+                    res.send(`
+                        <h1 style="color:green;text-align:center;margin-top:100px;">
+                            🎉 Order Placed Successfully
+                        </h1>
+                    `);
+                }
             }
-        });
+        );
     });
 });
 
 // ======================
-// Start Server (IMPORTANT FIX)
+// Global Error Handling
+// ======================
+process.on("uncaughtException", (err) => {
+    console.log("❌ Uncaught Exception:", err);
+});
+
+process.on("unhandledRejection", (err) => {
+    console.log("❌ Unhandled Rejection:", err);
+});
+
+// ======================
+// Start Server
 // ======================
 app.listen(PORT, "0.0.0.0", () => {
     console.log(`🚀 Server Running on Port ${PORT}`);
